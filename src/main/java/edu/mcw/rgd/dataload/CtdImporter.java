@@ -88,6 +88,7 @@ public class CtdImporter {
      */
     public void run() throws Exception {
 
+        logStatus.info(""); // blank line separating runs in the status log
         logStatus.info(getVersion());
 
         MemoryMonitor memoryMonitor = new MemoryMonitor();
@@ -228,7 +229,7 @@ public class CtdImporter {
         memoryMonitor.stop();
         logStatus.info(memoryMonitor.getSummary());
 
-        logStatus.info("=== OK ===  elapsed  "+Utils.formatElapsedTime(startTimeStamp.getTime(), System.currentTimeMillis())+"\n");
+        logStatus.info("=== OK === elapsed time: " + Utils.formatElapsedTime(startTimeStamp.getTime(), System.currentTimeMillis()));
     }
 
 
@@ -315,7 +316,7 @@ public class CtdImporter {
         for( int i=0; i<rec.incomingAnnots.size(); i++ ) {
 
             Annotation incomingAnnot = rec.incomingAnnots.get(i);
-            String annotKey = CtdAnnotNotesManager.computeAnnotKey(incomingAnnot);
+            String annotKey = computeAnnotKey(incomingAnnot);
             List<Annotation> annots = incomingAnnots.computeIfAbsent(annotKey,
                     k -> Collections.synchronizedList(new ArrayList<>()));
             annots.add(incomingAnnot);
@@ -329,6 +330,20 @@ public class CtdImporter {
                         }
                     });
         }
+    }
+
+    /**
+     * unique key of an annotation, except XREF_SOURCE and NOTES; null and empty values are treated alike
+     */
+    static String computeAnnotKey(Annotation annot) {
+        return annot.getTermAcc() + "~"
+                + annot.getAnnotatedObjectRgdId() + "~"
+                + (annot.getRefRgdId()!=null ? annot.getRefRgdId() : 0) + "~"
+                + annot.getEvidence() + "~"
+                + Utils.defaultString(annot.getWithInfo()) + "~"
+                + Utils.defaultString(annot.getQualifier()) + "~"
+                + Utils.defaultString(annot.getQualifier2()) + "~"
+                + Utils.defaultString(annot.getAssociatedWith());
     }
 
     void loadAnnots(CounterPool counters) throws Exception {

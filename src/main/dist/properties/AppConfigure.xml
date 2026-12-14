@@ -5,7 +5,7 @@
 	</bean>
 
     <bean id="ctdImporter" class="edu.mcw.rgd.dataload.CtdImporter">
-        <property name="version" value="ctd-chem-drug-pipeline -- build Oct 23, 2026" />
+        <property name="version" value="ctd-chem-drug-pipeline -- build Dec 14, 2026" />
         <property name="parser" ref="ctdParser" />
         <property name="obsoleteAnnotLimit" value="500000" />
         <property name="aspect" value="E" />
@@ -21,6 +21,10 @@
     <bean id="ctdParser" class="edu.mcw.rgd.dataload.CtdParser">
         <property name="chemicalsFile" value="https://ctdbase.org/reports/CTD_chemicals.tsv.gz" />
         <property name="chemGeneInteractionsFile" value="https://ctdbase.org/reports/CTD_chem_gene_ixns.tsv.gz" />
+
+        <!-- expected column header line of the interactions file (the line following '# Fields:'); columns are tab-separated (&#9;);
+             if the header differs in any way, the pipeline aborts -->
+        <property name="chemGeneInteractionsHeader" value="# ChemicalName&#9;ChemicalID&#9;CasRN&#9;GeneSymbol&#9;GeneID&#9;GeneForms&#9;Organism&#9;OrganismID&#9;Interaction&#9;InteractionActions&#9;PubMedIDs" />
     </bean>
 </beans>
 

@@ -10,6 +10,11 @@ if [ "$SERVER" == "REED" ]; then
 fi
 
 $APPDIR/_run.sh 2>&1 > run.log
+STATUS=$?
 
-mailx -s "[$SERVER] CTD Chemical Interaction Pipeline ok" $ELIST1 < $APPDIR/logs/summary.log
-mailx -s "[$SERVER] CTD rejected annotations" $ELIST2 < $APPDIR/logs/rejectedAnnotsSummary.log
+if [ $STATUS -eq 0 ]; then
+    mailx -s "[$SERVER] CTD Chemical Interaction Pipeline OK" $ELIST1 < $APPDIR/logs/summary.log
+    mailx -s "[$SERVER] CTD rejected annotations" $ELIST2 < $APPDIR/logs/rejectedAnnotsSummary.log
+else
+    mailx -s "[$SERVER] CTD Chemical Interaction Pipeline FAILED (exit code $STATUS)" $ELIST1 < $APPDIR/logs/summary.log
+fi

@@ -15,19 +15,21 @@ public class CtdManager {
 
     private CtdImporter importer;
 
-    Logger log = LogManager.getLogger("status");
-
     public static void main(String[] args) throws Exception {
 
-        DefaultListableBeanFactory bf = new DefaultListableBeanFactory();
-        new XmlBeanDefinitionReader(bf).loadBeanDefinitions(new FileSystemResource("properties/AppConfigure.xml"));
-        CtdManager manager = (CtdManager) (bf.getBean("manager"));
+        Logger log = LogManager.getLogger("status");
+        long time0 = System.currentTimeMillis();
 
         try {
+            DefaultListableBeanFactory bf = new DefaultListableBeanFactory();
+            new XmlBeanDefinitionReader(bf).loadBeanDefinitions(new FileSystemResource("properties/AppConfigure.xml"));
+            CtdManager manager = (CtdManager) (bf.getBean("manager"));
+
             // run CTD importer
             manager.getImporter().run();
         } catch( Exception e ) {
-            Utils.printStackTrace(e, manager.log);
+            Utils.printStackTrace(e, log);
+            log.info("=== FAILED === elapsed time: " + Utils.formatElapsedTime(time0, System.currentTimeMillis()));
             throw e;
         }
     }

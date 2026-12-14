@@ -1,3 +1,8 @@
+Dec 14, 2026
+  failures are logged with a final OK/FAILED status, also shown in the email subject
+  pipeline aborts when the column header of the interactions file changes
+  rejected-annotations email holds only the current run; minor cleanup; updated dependencies
+
 Oct 23, 2026
   duplicate-annotation lookup treats empty and null values alike (Postgres keeps ''); updated rgdcore
 
