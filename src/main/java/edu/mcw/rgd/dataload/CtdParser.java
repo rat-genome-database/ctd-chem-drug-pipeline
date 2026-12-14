@@ -28,6 +28,7 @@ public class CtdParser {
 
     private String chemicalsFile;
     private String chemGeneInteractionsFile;
+    private String chemGeneInteractionsHeader; // expected column header line of the interactions file
 
     // chemicals with MESH having matching CHEBI terms in RGD; keyed by ChemicalID (MESH)
     final private Map<String, CtdChemical> mapChemicals = new HashMap<>();
@@ -52,10 +53,18 @@ public class CtdParser {
 
         BufferedReader reader = Utils.openReader(localFile);
         String line;
+        String prevLine = "";
+        boolean headerVerified = false;
         while( (line=reader.readLine())!=null ) {
-            // skip comment lines
-            if( line.startsWith("#") )
+            // skip comment lines; the column header is the comment line following '# Fields:'
+            if( line.startsWith("#") ) {
+                if( prevLine.equals("# Fields:") ) {
+                    verifyChemGeneInteractionsHeader(line);
+                    headerVerified = true;
+                }
+                prevLine = line;
                 continue;
+            }
             // break into columns
             String[] cols = line.split("\\t", -1);
             if( cols.length==11 ) {
@@ -114,11 +123,35 @@ public class CtdParser {
         }
         reader.close();
 
+        if( !headerVerified ) {
+            abortOnHeaderChange("column header line (following '# Fields:') not found", null);
+        }
+
         dumpRejectedAnnotations();
 
         counters.add("INTERACTIONS__LOADED", ctdRecords.size());
 
         return ctdRecords;
+    }
+
+    /**
+     * the parser relies on column positions: if CTD changed the column header in any way, abort the pipeline
+     */
+    void verifyChemGeneInteractionsHeader(String header) throws Exception {
+        if( !header.equals(getChemGeneInteractionsHeader()) ) {
+            abortOnHeaderChange("column header has changed", header);
+        }
+    }
+
+    void abortOnHeaderChange(String problem, String actualHeader) throws Exception {
+        // show tabs as ' | ' to make column boundaries visible
+        logStatus.error("ERROR: " + getChemGeneInteractionsFile() + ": " + problem);
+        logStatus.error("  expected: " + getChemGeneInteractionsHeader().replace("\t", " | "));
+        if( actualHeader!=null ) {
+            logStatus.error("  actual:   " + actualHeader.replace("\t", " | "));
+        }
+        logStatus.error("  adjust the parser to the new file format, then update property 'chemGeneInteractionsHeader' in AppConfigure.xml");
+        throw new Exception("CTD interactions file format has changed -- pipeline aborted");
     }
 
     void loadOrganismNames() {
@@ -250,5 +283,13 @@ public class CtdParser {
 
     public void setChemGeneInteractionsFile(String chemGeneInteractionsFile) {
         this.chemGeneInteractionsFile = chemGeneInteractionsFile;
+    }
+
+    public String getChemGeneInteractionsHeader() {
+        return chemGeneInteractionsHeader;
+    }
+
+    public void setChemGeneInteractionsHeader(String chemGeneInteractionsHeader) {
+        this.chemGeneInteractionsHeader = chemGeneInteractionsHeader;
     }
 }

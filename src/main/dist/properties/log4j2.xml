@@ -71,12 +71,10 @@
                 <TimeBasedTriggeringPolicy interval="1"/>
             </Policies>
         </RollingFile>
-        <RollingFile name="rejectedAnnotsSummary" append="true" fileName="logs/rejectedAnnotsSummary.log" filePattern="logs/rejectedAnnotsSummary.log.%d{yyyy-MM}">
+        <!-- emailed after every run: holds only the current run -->
+        <File name="rejectedAnnotsSummary" append="false" fileName="logs/rejectedAnnotsSummary.log">
             <PatternLayout pattern="[%d{yyyy-MM-dd HH:mm:ss}] - %m%n"/>
-            <Policies>
-                <TimeBasedTriggeringPolicy interval="1"/>
-            </Policies>
-        </RollingFile>
+        </File>
     </Appenders>
 
     <Loggers>

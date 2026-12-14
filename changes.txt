@@ -1,3 +1,8 @@
+Dec 14, 2026
+  failures are logged with a final OK/FAILED status, also shown in the email subject
+  pipeline aborts when the column header of the interactions file changes
+  rejected-annotations email holds only the current run; minor cleanup; updated dependencies
+
 Jul 27, 2026
   switched file downloads to FileDownloader2 (java.net.http based) from rgdcore
   CTD source URLs now use https instead of http

@@ -259,7 +259,7 @@ public class CtdDAO {
         }
 
         // try weak orthologs: since multiple orthologs could be returned,
-        // pick the one with highest levenstein distance
+        // pick the one with the lowest Levenshtein distance (the most similar gene symbol)
         Gene bestMatchGene = null;
         int bestMatchScore = Integer.MAX_VALUE;
         for( Association assoc: associationDAO.getAssociationsForMasterRgdId(geneRgdId, "weak_ortholog") ) {
